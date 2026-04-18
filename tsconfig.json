@@ -1,0 +1,73 @@
+{
+  "compilerOptions": {
+    // ─── OUTPUT ───────────────────────────────────────────────────────────────
+    // Versão do JavaScript que será gerada no output.
+    // ES2022 é seguro e moderno — suportado pelo Node.js v18+.
+    "target": "ES2022",
+
+    // Sistema de módulos do output gerado.
+    // "NodeNext" respeita o "type": "module" do package.json.
+    "module": "NodeNext",
+
+    // Como resolver os imports de módulos.
+    // "NodeNext" entende tanto ESM (import/export) quanto CommonJS (require).
+    "moduleResolution": "NodeNext",
+
+    // Pasta onde estão seus arquivos TypeScript fonte.
+    "rootDir": "src",
+
+    // Pasta onde o compilador vai colocar os arquivos JavaScript gerados.
+    // Você nunca edita arquivos em dist/ — é gerado automaticamente.
+    "outDir": "dist",
+
+    // ─── STRICT MODE ──────────────────────────────────────────────────────────
+    // Ativa TODAS as verificações rígidas de tipo de uma vez.
+    // Equivalente a <Nullable>enable</Nullable> + <TreatWarningsAsErrors> no C#.
+    // Nunca desative isso — força boas práticas e pega bugs antes de rodar.
+    "strict": true,
+
+    // Garante que o TypeScript trate exports de módulos CommonJS
+    // como default exports, facilitando imports de libs antigas.
+    "esModuleInterop": true,
+
+    // Força que os nomes de arquivos nos imports respeitem maiúsculas/minúsculas.
+    // Evita bugs que funcionam no Windows mas quebram no Linux (servidor).
+    "forceConsistentCasingInFileNames": true,
+
+    // ─── QUALIDADE ────────────────────────────────────────────────────────────
+    // Não permite usar variáveis que foram declaradas mas nunca utilizadas.
+    // Equivalente ao warning CS0168 no C#.
+    "noUnusedLocals": true,
+
+    // Não permite parâmetros de função declarados mas nunca utilizados.
+    "noUnusedParameters": true,
+
+    // Garante que todo caminho de retorno de uma função retorne um valor.
+    // Equivalente ao warning CS0161 no C#.
+    "noImplicitReturns": true,
+
+    // Garante que switch/case sem break não "caia" no próximo case acidentalmente.
+    "noFallthroughCasesInSwitch": true,
+
+    // ─── DECORATORS ───────────────────────────────────────────────────────────
+    // Habilita o uso de Decorators (similares aos Attributes do C#).
+    // Necessário para libs como class-validator, typeorm, etc.
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+
+    // ─── SOURCE MAPS ──────────────────────────────────────────────────────────
+    // Gera arquivos .map que fazem o debugger apontar para o .ts original
+    // em vez do .js compilado. Essencial para debugar.
+    "sourceMap": true,
+
+    // ─── LIBRARIES ────────────────────────────────────────────────────────────
+    // Quais APIs built-in do JavaScript o TypeScript deve conhecer.
+    "lib": ["ES2022"]
+  },
+
+  // Quais arquivos o compilador deve processar.
+  "include": ["src/**/*"],
+
+  // O que o compilador deve ignorar.
+  "exclude": ["node_modules", "dist", "tests"]
+}

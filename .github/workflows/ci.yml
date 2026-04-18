@@ -1,0 +1,105 @@
+# .github/workflows/ci.yml
+# ─────────────────────────────────────────────────────────────────────────────
+# Pipeline de Integração Contínua (CI).
+#
+# O que é CI?
+# Um conjunto de verificações automáticas que rodam a cada push ou PR.
+# Garante que ninguém quebre o projeto sem perceber.
+#
+# Equivalente ao Azure Pipelines / GitHub Actions que você provavelmente
+# já usa ou conhece no mundo .NET.
+#
+# Como funciona:
+# 1. Você faz push ou abre um PR
+# 2. O GitHub detecta este arquivo e executa os jobs
+# 3. Se qualquer step falhar, o PR fica bloqueado (badge vermelho)
+# 4. Badge verde = tudo passou = pode mergear com confiança
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: CI
+
+# ─── TRIGGERS ────────────────────────────────────────────────────────────────
+# Quando este pipeline deve rodar.
+on:
+  # Em qualquer push para a branch main
+  push:
+    branches: [main]
+  # Em qualquer Pull Request para a branch main
+  pull_request:
+    branches: [main]
+
+# ─── JOBS ────────────────────────────────────────────────────────────────────
+# Um job é um conjunto de steps que rodam em sequência numa máquina virtual.
+jobs:
+  # ─── JOB: CI ───────────────────────────────────────────────────────────────
+  ci:
+    name: Lint, Build & Test
+    # Sistema operacional da máquina virtual no GitHub.
+    runs-on: ubuntu-latest
+
+    # ─── SERVICES ──────────────────────────────────────────────────────────
+    # Containers que sobem junto com o job — necessários para testes de integração.
+    # Equivalente ao docker-compose.yml mas no contexto do CI.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ledger
+          POSTGRES_PASSWORD: ledger_dev_password
+          POSTGRES_DB: ledger_db_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    # ─── STEPS ─────────────────────────────────────────────────────────────
+    # Cada step é um comando ou action que roda em sequência.
+    steps:
+      # Faz checkout do código — sem isso o runner não tem os arquivos.
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Configura o Node.js na versão correta.
+      # `cache: 'npm'` salva o node_modules entre runs — acelera o pipeline.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      # Instala as dependências.
+      # `npm ci` é mais rigoroso que `npm install`:
+      # - Usa exatamente as versões do package-lock.json
+      # - Falha se houver divergência (garante builds reproduzíveis)
+      - name: Install dependencies
+        run: npm ci
+
+      # Verifica se o código segue as regras do ESLint.
+      - name: Lint
+        run: npm run lint
+
+      # Compila o TypeScript — verifica se há erros de tipo.
+      # `--noEmit` verifica sem gerar arquivos (mais rápido no CI).
+      - name: Type check
+        run: npx tsc --noEmit
+
+      # Roda os testes.
+      - name: Test
+        run: npm test
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://ledger:ledger_dev_password@localhost:5432/ledger_db_test
+          REDIS_URL: redis://localhost:6379

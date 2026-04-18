@@ -1,0 +1,90 @@
+# docker-compose.yml
+# ─────────────────────────────────────────────────────────────────────────────
+# Orquestração de containers para desenvolvimento local.
+#
+# Comando para subir: docker compose up -d
+# Comando para parar: docker compose down
+# Comando para ver logs: docker compose logs -f
+#
+# O `-d` significa "detached" — roda em background, não trava o terminal.
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  # ─── POSTGRESQL ─────────────────────────────────────────────────────────────
+  # Banco de dados principal — onde ficam accounts, transactions e ledger.
+  postgres:
+    image: postgres:16-alpine
+    # `alpine` = imagem minimalista baseada em Alpine Linux (~5MB vs ~400MB).
+    # Padrão para produção — menor superfície de ataque, menor tamanho de imagem.
+
+    container_name: ledger-postgres
+
+    # Variáveis de ambiente que o container do PostgreSQL usa para se configurar.
+    environment:
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ledger_dev_password
+      POSTGRES_DB: ledger_db
+
+    # Mapeia a porta do container para a máquina host.
+    # Formato: "HOST:CONTAINER" — porta 5432 do container vira 5432 na sua máquina.
+    ports:
+      - "5432:5432"
+
+    # Volume persistente — os dados do banco sobrevivem ao `docker compose down`.
+    # Sem isso, você perderia os dados toda vez que parasse o container.
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    # Health check — verifica se o PostgreSQL está pronto para aceitar conexões.
+    # O Docker usa isso para saber se o serviço está "healthy" antes de
+    # iniciar serviços que dependem dele.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledger -d ledger_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ─── REDIS ──────────────────────────────────────────────────────────────────
+  # Cache e broker de filas (usado pelo BullMQ na Fase 2).
+  # Redis = armazenamento em memória, extremamente rápido.
+  redis:
+    image: redis:7-alpine
+    container_name: ledger-redis
+
+    ports:
+      - "6379:6379"
+
+    # Habilita persistência no Redis (AOF = Append Only File).
+    # Por padrão o Redis é volátil — perde tudo ao reiniciar.
+    command: redis-server --appendonly yes
+
+    volumes:
+      - redis_data:/data
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ─── REDIS COMMANDER ────────────────────────────────────────────────────────
+  # Interface web para visualizar o Redis — equivalente ao Redis Desktop Manager.
+  # Útil para debugar filas na Fase 2.
+  # Acesse em: http://localhost:8081
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: ledger-redis-ui
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    ports:
+      - "8081:8081"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+# ─── VOLUMES ──────────────────────────────────────────────────────────────────
+# Volumes nomeados — o Docker gerencia onde eles ficam no sistema de arquivos.
+# Mais limpo do que bind mounts (que mapeiam para uma pasta específica).
+volumes:
+  postgres_data:
+  redis_data:

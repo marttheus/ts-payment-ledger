@@ -1,0 +1,31 @@
+# ─── NODE ────────────────────────────────────────────────────────────────────
+node_modules/
+
+# ─── TYPESCRIPT BUILD OUTPUT ─────────────────────────────────────────────────
+# Arquivos gerados pelo compilador — nunca vão pro Git.
+# Equivalente a ignorar a pasta bin/ e obj/ no .NET.
+dist/
+
+# ─── AMBIENTE ────────────────────────────────────────────────────────────────
+# NUNCA commite o .env — contém senhas e chaves secretas.
+# O .env.example (template sem valores reais) SIM vai pro Git.
+.env
+.env.local
+.env.*.local
+
+# ─── COBERTURA DE TESTES ─────────────────────────────────────────────────────
+coverage/
+
+# ─── LOGS ────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ─── SISTEMA OPERACIONAL ─────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ─── EDITORES ────────────────────────────────────────────────────────────────
+.vscode/settings.json
+.idea/
+*.suo
+*.user

@@ -1,0 +1,18 @@
+{
+  // Herda todas as configurações do tsconfig principal.
+  // "extends" é como herança — não precisamos repetir tudo.
+  "extends": "./tsconfig.json",
+
+  "compilerOptions": {
+    // Sobrescreve o rootDir para incluir a pasta tests também.
+    "rootDir": ".",
+
+    // Em testes não queremos avisos de parâmetros não usados
+    // (mocks e stubs frequentemente têm parâmetros ignorados).
+    "noUnusedParameters": false,
+    "noUnusedLocals": false
+  },
+
+  // Processa tanto src quanto tests.
+  "include": ["src/**/*", "tests/**/*"]
+}

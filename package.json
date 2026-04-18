@@ -1,0 +1,42 @@
+{
+  "name": "ts-payment-ledger",
+  "version": "0.1.0",
+  "description": "A production-grade async payment ledger built with Node.js, TypeScript and cloud-native principles.",
+  "homepage": "https://github.com/marttheus/ts-functional-toolkit#readme",
+  "bugs": {
+    "url": "https://github.com/marttheus/ts-functional-toolkit/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marttheus/ts-functional-toolkit.git"
+  },
+  "license": "ISC",
+  "author": "@marttheus",
+  "type": "module",
+  "main": "dist/app.js",
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "format": "prettier --write src tests",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^25.6.0",
+    "@vitest/coverage-v8": "^4.1.4",
+    "eslint": "^10.2.1",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.8.3",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.58.2",
+    "vitest": "^4.1.4"
+  },
+  "dependencies": {
+    "fastify": "^5.8.5"
+  }
+}
